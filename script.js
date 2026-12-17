@@ -69,6 +69,36 @@
         window.addEventListener("resize", function () { if (window.innerWidth > 600) setMenu(false); });
     });
 
+    /* ---------- Atalhos de navegação pelo teclado (' e 1–4) ---------- */
+    safe(function () {
+        const shortcuts = { "1": "sobre", "2": "projetos", "3": "habilidades", "4": "contato" };
+
+        function isEditableTarget(el) {
+            if (!(el instanceof Element)) return false;
+            if (el.isContentEditable) return true;
+            const tag = el.tagName;
+            return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !!el.closest('[contenteditable=""], [contenteditable="true"]');
+        }
+
+        document.addEventListener("keydown", function (e) {
+            if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+            if (isEditableTarget(e.target) || isEditableTarget(document.activeElement)) return;
+            if (e.key === "'" || e.code === "Backquote") {
+                e.preventDefault();
+                setMenu(false);
+                window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+                return;
+            }
+            const targetId = shortcuts[e.key];
+            if (!targetId) return;
+            const section = document.getElementById(targetId);
+            if (!section) return;
+            e.preventDefault();
+            setMenu(false);
+            section.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        });
+    });
+
     /* ---------- Header, barra de progresso e botão de topo ---------- */
     safe(function () {
         const header = $(".site-header");
